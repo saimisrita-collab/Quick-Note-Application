@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block title %}Not found{% endblock %}{% block content %}<section class="empty"><h1>That page wandered off.</h1><p class="muted">The page you're looking for doesn't exist.</p><a class="primary" href="{{ url_for('notes.index') if current_user.is_authenticated else url_for('auth.login') }}">Go back</a></section>{% endblock %}

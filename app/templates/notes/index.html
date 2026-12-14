@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block title %}{{ 'Archive' if view == 'archive' else 'All notes' }}{% endblock %}
+{% block content %}
+<header class="page-head"><div><p class="eyebrow">{{ 'YOUR LIBRARY' if view == 'active' else 'OUT OF SIGHT, NOT GONE' }}</p><h1>{{ 'All notes' if view == 'active' else 'Archive' }}</h1><p class="muted">{{ total }} active notes · {{ archived }} archived</p></div><a class="primary" href="{{ url_for('notes.create') }}">＋ New note</a></header>
+<form class="searchbar" method="get"><input type="hidden" name="view" value="{{ view }}"><input name="q" value="{{ query }}" placeholder="Search titles and note content…"><button aria-label="Search">⌕</button>{% if query %}<a href="{{ url_for('notes.index', view=view) }}">Clear</a>{% endif %}</form>
+{% if tag_filter %}<div class="filter-chip">Showing #{{ tag_filter }} <a href="{{ url_for('notes.index', view=view, q=query) }}">×</a></div>{% endif %}
+{% if notes %}<section class="notes-grid">
+{% for note in notes %}<article class="note-card tone-{{ note.color }} {{ 'pinned' if note.is_pinned else '' }}">
+  <div class="note-card-top"><span class="note-date">{{ note.updated_at.strftime('%b %d, %Y') }}</span><div class="card-actions">
+    <form method="post" action="{{ url_for('notes.pin', note_id=note.id, view=view) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button title="{{ 'Unpin' if note.is_pinned else 'Pin' }}">{{ '◆' if note.is_pinned else '◇' }}</button></form>
+    <a title="Edit note" href="{{ url_for('notes.edit', note_id=note.id) }}">↗</a>
+  </div></div>
+  <a class="note-open" href="{{ url_for('notes.edit', note_id=note.id) }}"><h2>{{ note.title }}</h2><p>{{ note.content or 'No additional text' }}</p></a>
+  {% if note.tags %}<div class="note-tags">{% for tag in note.tags %}<a href="{{ url_for('notes.index', tag=tag.name, view=view) }}">#{{ tag.name }}</a>{% endfor %}</div>{% endif %}
+  <div class="note-card-bottom"><span>{{ note.content|length }} characters</span><div class="inline-actions">
+    <form method="post" action="{{ url_for('notes.archive', note_id=note.id, view=view) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>{{ 'Restore' if note.is_archived else 'Archive' }}</button></form>
+    <form method="post" action="{{ url_for('notes.delete', note_id=note.id) }}" onsubmit="return confirm('Permanently delete this note?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="danger-text">Delete</button></form>
+  </div></div>
+</article>{% endfor %}</section>
+{% if pagination.pages > 1 %}<div class="pagination">{% if pagination.has_prev %}<a href="{{ url_for('notes.index', page=pagination.prev_num, view=view, q=query) }}">← Previous</a>{% endif %}<span>Page {{ pagination.page }} of {{ pagination.pages }}</span>{% if pagination.has_next %}<a href="{{ url_for('notes.index', page=pagination.next_num, view=view, q=query) }}">Next →</a>{% endif %}</div>{% endif %}
+{% else %}<section class="empty"><div class="empty-symbol">✳</div><h2>{{ 'No matching notes' if query or tag_filter else ('Nothing archived' if view == 'archive' else 'A fresh page.') }}</h2><p>{{ 'Try another search or remove the tag filter.' if query or tag_filter else ('Archived notes will be kept here.' if view == 'archive' else 'Capture a thought before it disappears.') }}</p>{% if not query and not tag_filter and view == 'active' %}<a class="primary" href="{{ url_for('notes.create') }}">Create your first note</a>{% endif %}</section>{% endif %}
+{% endblock %}

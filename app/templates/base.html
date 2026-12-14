@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}QuickNotes{% endblock %} · QuickNotes</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('notes.index') }}"><span class="brand-mark">Q</span><span>quick<span class="brand-light">notes</span></span></a>
+    {% if current_user.is_authenticated %}
+    <a class="new-button" href="{{ url_for('notes.create') }}">＋ <span>New note</span></a>
+    <nav class="nav">
+      <a class="{{ 'active' if request.args.get('view','active') == 'active' else '' }}" href="{{ url_for('notes.index') }}">▤ <span>All notes</span><small>{{ total|default('') }}</small></a>
+      <a class="{{ 'active' if request.args.get('view') == 'archive' else '' }}" href="{{ url_for('notes.index', view='archive') }}">▣ <span>Archive</span><small>{{ archived|default('') }}</small></a>
+    </nav>
+    <div class="side-label">YOUR TAGS</div>
+    {% for tag in tags|default([]) %}
+      <a class="tag-link" href="{{ url_for('notes.index', tag=tag.name) }}"># {{ tag.name }}</a>
+    {% endfor %}
+    <div class="sidebar-bottom">
+      <a href="{{ url_for('notes.export_notes') }}">↓ Export backup</a>
+      <a href="{{ url_for('notes.import_notes') }}">↑ Import backup</a>
+      <div class="account">{{ current_user.email }}</div>
+      <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="logout">Sign out ↗</button></form>
+    </div>
+    {% endif %}
+  </aside>
+  <main class="main">
+    <div class="mobile-brand">Q&nbsp; quicknotes</div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body></html>

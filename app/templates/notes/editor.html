@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}{{ 'Edit note' if note else 'New note' }}{% endblock %}
+{% block content %}
+<header class="editor-head"><a class="back-link" href="{{ url_for('notes.index', view='archive' if note and note.is_archived else 'active') }}">← Back to notes</a><span class="save-hint">Private workspace · Changes save when submitted</span></header>
+<form class="editor-panel" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="editor-meta"><span class="eyebrow">{{ 'REFINE YOUR THOUGHT' if note else 'CAPTURE A THOUGHT' }}</span><span class="counter" id="char-counter">0 / 20,000</span></div>
+<input class="title-input" name="title" maxlength="140" required placeholder="Untitled note" value="{{ note.title if note else '' }}">
+<textarea class="content-input" name="content" id="note-content" maxlength="20000" placeholder="Start writing…">{{ note.content if note else '' }}</textarea>
+<label class="field-label">TAGS <span class="muted">(comma separated, up to 8)</span></label><input class="tag-input" name="tags" placeholder="work, ideas, personal" value="{{ note.tags|map(attribute='name')|join(', ') if note else '' }}">
+<div class="editor-bottom"><div><label class="field-label">COLOR</label><div class="color-options">{% for c in ['violet','blue','green','amber','rose'] %}<label class="color-choice"><input type="radio" name="color" value="{{ c }}" {{ 'checked' if (note and note.color == c) or (not note and c == 'violet') else '' }}><span class="swatch {{ c }}"></span></label>{% endfor %}</div></div><label class="pin-choice"><input type="checkbox" name="is_pinned" {{ 'checked' if note and note.is_pinned else '' }}> Pin this note</label></div>
+<div class="form-actions"><button class="primary">{{ 'Save changes' if note else 'Create note' }}</button><a class="cancel-link" href="{{ url_for('notes.index') }}">Cancel</a></div></form>
+{% if note %}<form method="post" action="{{ url_for('notes.delete', note_id=note.id) }}" onsubmit="return confirm('Permanently delete this note?')" class="delete-editor"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="danger-text">Delete this note</button></form>{% endif %}
+{% endblock %}

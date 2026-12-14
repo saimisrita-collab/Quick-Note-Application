@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block title %}Sign in{% endblock %}
+{% block content %}<section class="auth-wrap"><div class="auth-card"><div class="auth-icon">Q</div><p class="eyebrow">YOUR PERSONAL WORKSPACE</p><h1>Welcome back.</h1><p class="muted">Pick up where your thoughts left off.</p>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Email address</label><input name="email" type="email" required autocomplete="email" placeholder="you@example.com"><label>Password</label><input name="password" type="password" required autocomplete="current-password"><button class="primary full">Sign in</button></form><p class="auth-foot">New here? <a href="{{ url_for('auth.register') }}">Create an account</a></p></div></section>{% endblock %}
